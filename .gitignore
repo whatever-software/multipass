@@ -1,0 +1,10 @@
+# binaries
+/example/example
+*.exe
+*.test
+*.out
+
+# editors and OS
+.idea/
+.vscode/
+.DS_Store
