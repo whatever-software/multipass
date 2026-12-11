@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- README only: the first example and the run lines
+  wrapped to read on a phone without scrolling sideways.
+
 ## v0.1.0
 
 The first release.
