@@ -32,12 +32,14 @@ Go 1.25 or newer.
 ## Use it
 
 ```go
-auth, err := multipass.New(multipass.Config{
-  Issuer:      "https://id.example.com",
-  ClientID:    "shop",
-  RedirectURL: "https://shop.example.com/auth/callback",
-  Secret:      secret, // 32+ bytes
-})
+auth, err := multipass.New(
+  multipass.Config{
+    Issuer: "https://id.example.com",
+    ClientID: "shop",
+    RedirectURL:
+      "https://shop.example.com/auth/callback",
+    Secret: secret, // 32+ bytes
+  })
 if err != nil {
   log.Fatal(err)
 }
@@ -77,7 +79,8 @@ orders page.
 ```sh
 export ISSUER=https://id.example.com
 export CLIENT_ID=shop
-export SITE_SECRET=$(openssl rand -hex 32)
+export SITE_SECRET=$(
+  openssl rand -hex 32)
 go run ./example
 ```
 
