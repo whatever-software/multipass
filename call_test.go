@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
@@ -64,5 +65,37 @@ func TestACallIsForThisSiteAloneAndTakenOnce(t *testing.T) {
 	}
 	if _, err := c.VerifyCall(ctx, call(nil), ""); err == nil {
 		t.Error("a call for no use taken")
+	}
+}
+
+// Asker is VerifyCall over the request's bearer token: no bearer, no
+// caller; a good one answers its sub.
+func TestAskerReadsTheBearerToken(t *testing.T) {
+	o := newOP(t)
+	c, err := New(Config{Issuer: o.srv.URL, ClientID: "shop", RedirectURL: "https://shop.example.com/auth/callback",
+		Secret: []byte("the-shops-own-test-secret-0123456789abcdef")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	tok := o.sign(map[string]any{"iss": o.srv.URL, "aud": "shop", "sub": "user-2b81e4", "use": "people",
+		"iat": now.Unix(), "exp": now.Add(time.Minute).Unix(), "jti": random(8)})
+	ask := c.Asker("people")
+	for name, h := range map[string]string{"none": "", "basic": "Basic " + tok, "bare": tok} {
+		r := httptest.NewRequest("GET", "/people", nil)
+		if h != "" {
+			r.Header.Set("Authorization", h)
+		}
+		if _, err := ask(r); err == nil {
+			t.Errorf("%s: taken", name)
+		}
+	}
+	r := httptest.NewRequest("GET", "/people", nil)
+	r.Header.Set("Authorization", "Bearer "+tok)
+	if sub, err := ask(r); err != nil || sub != "user-2b81e4" {
+		t.Fatalf("a good bearer: %q %v", sub, err)
+	}
+	if _, err := c.Asker("orders")(r); err == nil {
+		t.Error("a token for people taken for orders")
 	}
 }

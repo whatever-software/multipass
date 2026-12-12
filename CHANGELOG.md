@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tests only: `Asker` has a test of its own (no bearer,
+  another scheme, a good bearer, another use).
 - README only: the first example and the run lines
   wrapped to read on a phone without scrolling sideways.
 
