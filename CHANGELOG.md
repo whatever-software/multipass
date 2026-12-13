@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **`workload`**, a package beside the sign-in client, for calling the
+  Claude API with no API key through Anthropic's Workload Identity
+  Federation. `Key` is an ES256 key a site keeps, serves (`JWKS`, `Mount`)
+  and reads back (`Marshal`, `ParseKey`). `NewVoucher(who, …)` is the one
+  setting for who vouches: `provider` (the default; a client assertion,
+  RFC 7523, posted to the provider's `/oauth2/workload`) or `self` (the
+  site signs the workload token itself). `Client` trades it at
+  `/v1/oauth/token`, keeps the access token and renews it two minutes
+  before it runs out (the kept one served through a failed renewal until
+  thirty seconds before), and posts `Messages` with it as a Bearer. The
+  standard library alone. Tested against stand-ins for the provider, the
+  site and Anthropic, with a runnable `Example`.
+
 - Tests only: `Asker` has a test of its own (no bearer,
   another scheme, a good bearer, another use).
 - README only: the first example and the run lines

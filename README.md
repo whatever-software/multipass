@@ -176,6 +176,56 @@ the person `Require` let through.
 - `VerifyCall` remembers used `jti`s
   in memory, per process.
 
+## Claude with no API key (workload)
+
+The `workload` package lets a site
+call the Claude API with no API key
+saved anywhere, through Anthropic's
+Workload Identity Federation: a
+short-lived JWT naming the site is
+traded for an access token, which is
+kept and renewed.
+
+Who signs that JWT is one setting:
+
+- `provider` (the default): the
+  provider the site signs in through.
+  The site proves itself with a client
+  assertion (RFC 7523) signed by its
+  own ES256 key, which the provider
+  finds at the `jwks_uri` registered
+  for the site.
+- `self`: the site signs it with the
+  same key and serves its key set and
+  a discovery document, so it is an
+  issuer of its own.
+
+```go
+key, _ := workload.ParseKey(kept)
+v, _ := workload.NewVoucher(
+  os.Getenv("WORKLOAD_VOUCHER"),
+  workload.VoucherConfig{
+    Provider: "https://id.example.com",
+    ClientID: "shop",
+    Self: "https://shop.example.com",
+    Key: key,
+  })
+key.Mount(mux, "") // "" or the
+// site's origin when it is "self"
+c := workload.New(workload.Config{
+  Voucher: v,
+  Rule: "fdrl_…",
+  Organization: "…",
+})
+reply, err := c.Messages(ctx, body)
+```
+
+Make a key once with `NewKey` and keep
+`key.Marshal()` as a secret in the
+site's own storage. Only
+`https://api.anthropic.com` is asked,
+and no redirect is followed.
+
 ## Versions
 
 Semantic versioning. While it is v0.x,
